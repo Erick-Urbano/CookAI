@@ -1,37 +1,48 @@
-# Chef AI
+Chef AI
 
 Agente inteligente de asistencia culinaria desarrollado con React, FastAPI y Groq.
 
-## Características
+##Tecnologías
+Frontend
+React
+Vite
+TailwindCSS
+Axios
 
-- Generación inteligente de recetas
-- Recomendación basada en ingredientes
-- Restricciones alimenticias
-- Cálculo nutricional
-- Arquitectura frontend/backend desacoplada
+Backend
+FastAPI
+Python
+Groq API
+Llama 3.1 8B Instant
 
-## Tecnologías
+Clonar repositorio
+git clone https://github.com/Erick-Urbano/CookAI.git
 
-### Frontend
-- React
-- Vite
-- TailwindCSS
-
-### Backend
-- FastAPI
-- Groq API
-
-## Ejecución
-
-### Backend
-
-```bash
+Entrar al backend
 cd backend
 
-python -m venv venv
+Crear entorno virtual
+py -m venv venv
 
-venv\\Scripts\\activate
+Activar entorno virtual
+.\venv\Scripts\Activate.ps1
 
+Instalar dependencias
 pip install -r requirements.txt
 
+Crear archivo .env
+
+GROQ_API_KEY=TU_API_KEY
+
+Ejecutar backend
 uvicorn main:app --reload
+
+##Frontend
+
+cd frontend
+
+Instalar dependencias
+npm install
+
+Ejecutar frontend
+npm run dev
