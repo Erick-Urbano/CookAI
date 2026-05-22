@@ -1,3 +1,11 @@
+import requests
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
+SPOONACULAR_API_KEY = os.getenv("SPOONACULAR_API_KEY")
+
 BASE_NUTRICIONAL = {
     "huevo": {
         "calorias": 70,
@@ -59,3 +67,23 @@ def calcular_nutricion(ingredientes_lista):
         "total_calorias": total_calorias,
         "total_proteina": total_proteina,
     }
+
+
+def buscar_recetas_spoonacular(ingredientes_lista):
+
+    url = "https://api.spoonacular.com/recipes/findByIngredients"
+
+    params = {
+        "ingredients": ",".join(ingredientes_lista),
+        "number": 3,
+        "ranking": 1,
+        "ignorePantry": True,
+        "apiKey": SPOONACULAR_API_KEY
+    }
+
+    response = requests.get(url, params=params)
+
+    if response.status_code == 200:
+        return response.json()
+
+    return []

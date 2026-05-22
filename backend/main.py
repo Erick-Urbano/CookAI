@@ -4,10 +4,18 @@ from pydantic import BaseModel
 from groq import Groq
 import os
 from dotenv import load_dotenv
-from tools import calcular_nutricion
+
+from tools import (
+    calcular_nutricion,
+    buscar_recetas_spoonacular
+)
+
 load_dotenv()
 
 app = FastAPI()
+
+# MEMORIA CONVERSACIONAL
+memoria_conversacion = []
 
 app.add_middleware(
     CORSMiddleware,
@@ -20,6 +28,7 @@ app.add_middleware(
 client = Groq(
     api_key=os.getenv("GROQ_API_KEY")
 )
+
 
 class Consulta(BaseModel):
     ingredientes: str
@@ -39,9 +48,16 @@ def generar_receta(data: Consulta):
 
     ingredientes_lista = data.ingredientes.split(",")
 
+    # TOOL LOCAL
     info_nutricional = calcular_nutricion(
-    ingredientes_lista
-)
+        ingredientes_lista
+    )
+
+    # TOOL EXTERNA
+    recetas_externas = buscar_recetas_spoonacular(
+        ingredientes_lista
+    )
+
     prompt = f"""
     Eres un chef profesional.
 
@@ -62,6 +78,10 @@ def generar_receta(data: Consulta):
     Proteína total:
     {info_nutricional['total_proteina']} gramos
 
+    Recetas encontradas desde API externa:
+
+    {recetas_externas}
+
     Tu tarea:
 
     1. Recomendar máximo 2 recetas
@@ -71,26 +91,48 @@ def generar_receta(data: Consulta):
     5. Indicar dificultad
     6. Mencionar ingredientes faltantes si hacen falta
     7. Considerar el valor nutricional en las recomendaciones
+    8. Utilizar las recetas externas como referencia
+    9. Mantener continuidad conversacional
+    10. Recordar preferencias del usuario
 
     Responde en español.
     """
+
+    # GUARDAR MENSAJE DEL USUARIO
+    memoria_conversacion.append({
+        "role": "user",
+        "content": prompt
+    })
 
     response = client.chat.completions.create(
         model="llama-3.1-8b-instant",
         messages=[
             {
                 "role": "system",
-                "content": "Eres un chef experto en cocina casera."
-            },
-            {
-                "role": "user",
-                "content": prompt
+                "content": """
+                Eres un chef experto en cocina casera.
+
+                Debes:
+                - Mantener memoria conversacional
+                - Recordar preferencias del usuario
+                - Dar recomendaciones personalizadas
+                - Utilizar información nutricional
+                - Usar recetas externas como referencia
+                """
             }
-        ],
+        ] + memoria_conversacion,
         temperature=0.7,
         max_tokens=1200,
     )
 
+    respuesta_ia = response.choices[0].message.content
+
+    # GUARDAR RESPUESTA IA
+    memoria_conversacion.append({
+        "role": "assistant",
+        "content": respuesta_ia
+    })
+
     return {
-        "respuesta": response.choices[0].message.content
+        "respuesta": respuesta_ia
     }
